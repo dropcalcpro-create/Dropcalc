@@ -154,6 +154,46 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
   .input-sticky-area { padding: 1rem; }
 }
 </style>
+  
+<script type="module">
+  import { createClient } from
+    "https://esm.sh/@supabase/supabase-js@2";
+
+  const supabase = createClient(
+    "https://lvzwmauqzguaalkwktey.supabase.co",
+    "sb_publishable_m3wjmZb7lsSV71o33gKlbg_Og01lHY7"
+  );
+
+  try {
+    const { data: { session }, error } =
+      await supabase.auth.getSession();
+
+    if (error) throw error;
+
+    if (!session) {
+      window.location.replace("/auth/");
+    } else {
+      window.dropcalcSupabase = supabase;
+      window.dropcalcSession = session;
+
+      document.body.style.visibility = "visible";
+
+      supabase.auth.onAuthStateChange((event, newSession) => {
+        if (!newSession) {
+          window.location.replace("/auth/");
+        } else {
+          window.dropcalcSession = newSession;
+        }
+      });
+    }
+  } catch (error) {
+    document.body.style.visibility = "visible";
+    document.body.innerHTML =
+      "<h2>Unable to verify your account. Please refresh.</h2>";
+    console.error(error);
+  }
+</script>
+
 </head>
 <body>
 
