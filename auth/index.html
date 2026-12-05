@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Access | DropcalcPro</title>
+  <meta name="description" content="Sign in or create your DropcalcPro account.">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #f5f7fb;
+      color: #172033;
+      font-family: Inter, Arial, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      padding: 36px;
+      border: 1px solid #e5e9f2;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 18px 55px rgba(20,35,65,.08);
+    }
+    .brand {
+      text-align: center;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -.7px;
+    }
+    .brand span { color: #3978e8; }
+    .subtitle {
+      margin: 10px 0 26px;
+      color: #778198;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      margin-bottom: 24px;
+      border-radius: 11px;
+      background: #f0f3f8;
+    }
+    .tabs button {
+      border: 0;
+      padding: 11px;
+      border-radius: 8px;
+      color: #69758a;
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tabs button.active {
+      color: #2465d5;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    label {
+      display: block;
+      margin: 15px 0 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dce2ec;
+      border-radius: 9px;
+      outline: none;
+      font-size: 14px;
+    }
+    input:focus {
+      border-color: #3978e8;
+      box-shadow: 0 0 0 3px rgba(57,120,232,.1);
+    }
+    .primary {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #2869dc;
+      color: white;
+      font-size: 15px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .primary:disabled { opacity: .6; cursor: wait; }
+    .link {
+      display: block;
+      margin-top: 17px;
+      color: #2869dc;
+      text-align: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .message {
+      display: none;
+      margin-top: 17px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #eef5ff;
+      color: #2455a2;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .message.error {
+      background: #fff0f0;
+      color: #b42318;
+    }
+    .hidden { display: none !important; }
+    .back {
+      display: block;
+      margin-top: 18px;
+      color: #2869dc;
+      text-align: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .footer {
+      margin-top: 25px;
+      color: #9aa3b3;
+      text-align: center;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Dropcalc<span>Pro</span></div>
+    <p class="subtitle" id="subtitle">
+      Your ecommerce command center. Sign in to continue.
+    </p>
+
+    <div id="authPanel">
+      <div class="tabs">
+        <button type="button" id="loginTab" class="active">Login</button>
+        <button type="button" id="signupTab">Create account</button>
+      </div>
+
+      <form id="authForm">
+        <div id="nameGroup" class="hidden">
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" autocomplete="name"
+                 maxlength="80" placeholder="Your name">
+        </div>
+
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="email"
+               maxlength="254" required placeholder="you@example.com">
+
+        <label for="password">Password</label>
+        <input id="password" type="password"
+               autocomplete="current-password" minlength="8"
+               required placeholder="At least 8 characters">
+
+        <button class="primary" id="submitButton" type="submit">
+          Login
+        </button>
+      </form>
+
+      <span class="link" id="forgotLink">Forgot password?</span>
+    </div>
+
+    <div id="resetRequestPanel" class="hidden">
+      <form id="resetRequestForm">
+        <label for="resetEmail">Your account email</label>
+        <input id="resetEmail" type="email" required
+               autocomplete="email" placeholder="you@example.com">
+        <button class="primary" type="submit">Send reset link</button>
+      </form>
+      <span class="back" id="backToLogin">Back to login</span>
+    </div>
+
+    <div id="newPasswordPanel" class="hidden">
+      <form id="newPasswordForm">
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password" minlength="8"
+               required autocomplete="new-password">
+        <button class="primary" type="submit">Update password</button>
+      </form>
+    </div>
+
+    <div class="message" id="message" role="status" aria-live="polite"></div>
+    <div class="footer">Secure account access · DropcalcPro</div>
+  </main>
+
+  <script type="module">
+    import { createClient } from
+      "https://esm.sh/@supabase/supabase-js@2";
+
+    // Replace these two placeholders with your Supabase public details.
+    const SUPABASE_URL = "https://lvzwmauqzguaalkwktey.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_m3wjmZb7lsSV71o33gKlbg_Og01lHY7";
+
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const $ = (id) => document.getElementById(id);
+
+    let mode = "login";
+    let recoveryMode = false;
+
+    function showMessage(text, isError = false) {
+      const box = $("message");
+      box.textContent = text;
+      box.classList.remove("hidden", "error");
+      if (isError) box.classList.add("error");
+      box.style.display = "block";
+    }
+
+    function clearMessage() {
+      $("message").style.display = "none";
+      $("message").classList.remove("error");
+    }
+
+    function showPanel(panelId) {
+      ["authPanel", "resetRequestPanel", "newPasswordPanel"]
+        .forEach(id => $(id).classList.add("hidden"));
+      $(panelId).classList.remove("hidden");
+      clearMessage();
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      $("loginTab").classList.toggle("active", mode === "login");
+      $("signupTab").classList.toggle("active", mode === "signup");
+      $("nameGroup").classList.toggle("hidden", mode !== "signup");
+      $("submitButton").textContent =
+        mode === "login" ? "Login" : "Create account";
+      $("password").autocomplete =
+        mode === "login" ? "current-password" : "new-password";
+      $("subtitle").textContent =
+        mode === "login"
+          ? "Welcome back. Sign in to continue."
+          : "Create your DropcalcPro account.";
+      clearMessage();
+    }
+
+    $("loginTab").addEventListener("click", () => setMode("login"));
+    $("signupTab").addEventListener("click", () => setMode("signup"));
+
+    $("forgotLink").addEventListener("click", () => {
+      showPanel("resetRequestPanel");
+      $("subtitle").textContent = "We'll email you a password reset link.";
+      $("resetEmail").value = $("email").value;
+    });
+
+    $("backToLogin").addEventListener("click", () => {
+      showPanel("authPanel");
+      setMode("login");
+    });
+
+    $("authForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      const button = $("submitButton");
+      button.disabled = true;
+
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      const fullName = $("fullName").value.trim();
+
+      try {
+        if (mode === "signup") {
+          if (!fullName) throw new Error("Please enter your full name.");
+
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { full_name: fullName },
+              emailRedirectTo: window.location.origin + "/ai/"
+            }
+          });
+
+          if (error) throw error;
+
+          if (data.session) {
+            window.location.replace("/ai/");
+            return;
+          }
+
+          showMessage(
+            "Account created. Please check your email and confirm your address before logging in."
+          );
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({
+            email,
+            password
+          });
+
+          if (error) throw error;
+
+          window.location.replace("/ai/");
+          return;
+        }
+      } catch (error) {
+        showMessage(error.message || "Something went wrong.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("resetRequestForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      try {
+        const email = $("resetEmail").value.trim();
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/auth/"
+        });
+
+        if (error) throw error;
+
+        showMessage("If an account exists for that email, a password reset link will be sent.");
+      } catch (error) {
+        showMessage(error.message || "Unable to send reset email.", true);
+      }
+    });
+
+    $("newPasswordForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      try {
+        const password = $("newPassword").value;
+        const { error } = await supabase.auth.updateUser({ password });
+
+        if (error) throw error;
+
+        recoveryMode = false;
+        showPanel("authPanel");
+        setMode("login");
+        showMessage("Password updated. You can now log in.");
+      } catch (error) {
+        showMessage(error.message || "Unable to update password.", true);
+      }
+    });
+
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        recoveryMode = true;
+        showPanel("newPasswordPanel");
+        $("subtitle").textContent = "Choose a new password for your account.";
+      }
+    });
+
+    // Existing signed-in users should not see the login screen.
+    const { data: { session }, error } = await supabase.auth.getSession();
+
+    if (error) {
+      showMessage("Unable to check your session. Please refresh.", true);
+    } else if (session && !recoveryMode) {
+      window.location.replace("/ai/");
+    }
+  </script>
+</body>
+</html>
