@@ -154,25 +154,28 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
   .input-sticky-area { padding: 1rem; }
 }
 </style>
-  
+
 <script type="module">
   import { createClient } from
     "https://esm.sh/@supabase/supabase-js@2";
 
   const supabase = createClient(
-    "https://lvzwmauqzguaalkwktey.supabase.co",
-    "sb_publishable_m3wjmZb7lsSV71o33gKlbg_Og01lHY7"
+    "YOUR_SUPABASE_PROJECT_URL",
+    "YOUR_SUPABASE_PUBLISHABLE_KEY"
   );
 
-  try {
-    const { data: { session }, error } =
-      await supabase.auth.getSession();
+  async function checkLogin() {
+    try {
+      const { data: { session }, error } =
+        await supabase.auth.getSession();
 
-    if (error) throw error;
+      if (error) throw error;
 
-    if (!session) {
-      window.location.replace("/auth/");
-    } else {
+      if (!session) {
+        window.location.replace("/auth/");
+        return;
+      }
+
       window.dropcalcSupabase = supabase;
       window.dropcalcSession = session;
 
@@ -185,12 +188,19 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
           window.dropcalcSession = newSession;
         }
       });
+
+    } catch (error) {
+      console.error("Authentication error:", error);
+      document.body.innerHTML =
+        "<h2>Unable to verify your account. Please refresh.</h2>";
+      document.body.style.visibility = "visible";
     }
-  } catch (error) {
-    document.body.style.visibility = "visible";
-    document.body.innerHTML =
-      "<h2>Unable to verify your account. Please refresh.</h2>";
-    console.error(error);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", checkLogin);
+  } else {
+    checkLogin();
   }
 </script>
 
