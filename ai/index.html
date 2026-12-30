@@ -650,5 +650,98 @@ function selectAgent(el){
   el.style.color='var(--blue)';
 }
 </script>
+<script>
+(function(){
+let files=[],chatId=null,busy=false,rec=null;
+const $=id=>document.getElementById(id);
+const key=()=>'dcp-chats-'+(window.dropcalcSession?.user?.id||'guest');
+const load=()=>{try{return JSON.parse(localStorage.getItem(key()))||[]}catch(e){return[]}};
+const store=c=>{try{localStorage.setItem(key(),JSON.stringify(c.slice(0,50)))}catch(e){alert('This browser could not save the chat. Delete some old chats.')}};
+const welcome=$('messagesWrap').outerHTML;
+
+const list=document.createElement('div');
+document.querySelector('.new-chat-btn').after(list);
+list.style.cssText='max-height:35vh;overflow:auto;flex-shrink:0';
+document.querySelectorAll('.sb-item[onclick^="selectChat"]').forEach(e=>e.style.display='none');
+function draw(){
+  list.innerHTML='';
+  load().forEach(c=>{
+    const row=document.createElement('div');row.className='sb-item'+(c.id===chatId?' active':'');
+    const t=document.createElement('span');t.textContent=c.title;t.style.cssText='flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis';
+    const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Delete chat');x.style.cssText='border:0;background:none;color:inherit;cursor:pointer';
+    x.onclick=e=>{e.stopPropagation();if(busy)return;store(load().filter(k=>k.id!==c.id));c.id===chatId?newChat():draw()};
+    row.onclick=()=>open_(c);row.append(t,x);list.append(row);
+  });
+}
+function bubble(role,text){
+  const d=document.createElement('div');
+  d.style.cssText='max-width:80%;padding:.8rem 1rem;margin-bottom:.75rem;border-radius:14px;border:1px solid var(--border2);white-space:pre-wrap;word-break:break-word;align-self:'+(role==='user'?'flex-end;background:var(--card)':'flex-start;background:var(--blue-dim)');
+  const esc=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  d.innerHTML=esc.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  $('messagesWrap').append(d);$('chatBody').scrollTop=$('chatBody').scrollHeight;return d;
+}
+function start(){const w=$('welcomeScreen');if(w){w.remove();$('messagesWrap').style.cssText='display:flex;flex-direction:column'}}
+function open_(c){
+  if(busy)return;
+  chatId=c.id;chatHistory=c.messages.slice();$('chatBody').innerHTML=welcome;start();
+  c.messages.forEach(m=>bubble(m.role,m.text));draw();
+}
+window.newChat=function(){if(busy)return;chatId=null;chatHistory=[];files=[];chips();$('chatBody').innerHTML=welcome;draw()};
+
+const tray=document.createElement('div');tray.style.cssText='display:flex;gap:.4rem;flex-wrap:wrap;font-size:.8rem';
+$('mainInput').before(tray);
+function chips(){
+  tray.innerHTML='';
+  files.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f.name+' ×';b.onclick=()=>{files.splice(i,1);chips()};tray.append(b)});
+}
+function pick(accept){
+  const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=true;
+  i.onchange=()=>[...i.files].forEach(f=>{
+    if(files.reduce((s,x)=>s+x.size,f.size)>10*1024*1024)return alert(f.name+': attachments must total under 10 MB.');
+    const r=new FileReader();
+    const item={name:f.name,size:f.size,mimeType:f.type||'text/plain'};files.push(item);chips();
+    r.onload=()=>item.data=r.result.split(',')[1];
+    r.readAsDataURL(f);
+  });
+  i.click();
+}
+window.attachFile=()=>pick('video/*,application/pdf,.txt,.csv');
+window.uploadImage=()=>pick('image/*');
+window.voiceInput=function(){
+  const S=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!S)return alert('Voice typing is not supported in this browser. Try Chrome.');
+  if(rec){rec.stop();return}
+  rec=new S();rec.lang='en-IN';
+  rec.onresult=e=>{$('mainInput').value+=' '+e.results[0][0].transcript;autoResize($('mainInput'))};
+  rec.onerror=()=>alert('Could not hear you. Check microphone permission.');
+  rec.onend=()=>rec=null;rec.start();
+};
+window.sendMessage=async function(){
+  const inp=$('mainInput'),txt=inp.value.trim(),sent=files.slice();
+  if(busy||(!txt&&!sent.length))return;
+  if(sent.some(f=>!f.data))return alert('Still reading your file. Try again in a moment.');
+  busy=true;start();
+  const shown=txt+(sent.length?'\n📎 '+sent.map(f=>f.name).join(', '):'');
+  bubble('user',shown);inp.value='';files=[];chips();
+  const bot=bubble('model','DropAI is thinking…');
+  try{
+    const {data:{session}}=await window.dropcalcSupabase.auth.getSession();
+    if(!session){location.href='/auth/';return}
+    const res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
+      body:JSON.stringify({message:txt||'Describe the attached file.',history:chatHistory,files:sent.map(({mimeType,data})=>({mimeType,data}))})});
+    const data=await res.json();
+    if(!res.ok||!data.reply)throw new Error(data.error||'Error '+res.status);
+    bot.remove();bubble('model',data.reply);
+    chatHistory.push({role:'user',text:shown},{role:'model',text:data.reply});
+    const all=load(),old=all.find(c=>c.id===chatId);
+    chatId=chatId||Date.now();
+    store([{id:chatId,title:old?old.title:shown.slice(0,40),messages:chatHistory},...all.filter(c=>c.id!==chatId)]);
+    draw();
+  }catch(e){bot.textContent='Could not get a reply: '+e.message;inp.value=txt;files=sent;chips()}
+  busy=false;
+};
+let n=0;const t=setInterval(()=>{if(window.dropcalcSession||++n>50){clearInterval(t);draw()}},200);
+})();
+</script>
 </body>
 </html>
