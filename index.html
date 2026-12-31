@@ -80,22 +80,49 @@ body{background:radial-gradient(1200px 500px at 50% 0,#fffaf0,transparent),var(-
 .hero-neutral{background:linear-gradient(135deg,#fffdf9,#f7efdc);border-color:#d8c28c}
 input[type=number]{border-radius:10px;border-color:#d5cbb4;background:#fff}
 </style>
+<style>
+html{scroll-behavior:smooth}
+.brand{display:flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none}
+.nav{display:flex;gap:1.4rem}.nav a{color:#dbe7e0;text-decoration:none;font-size:.88rem}.nav a:hover{color:#dcbc74}
+.switch{display:flex;padding:4px;border-radius:99px;background:#ffffff14;border:1px solid #dcbc7466;font-size:.82rem;font-weight:700}
+.switch>*{display:flex;align-items:center;gap:.35rem;padding:.4rem .9rem;border-radius:99px;color:#fff;text-decoration:none}
+.switch span{background:#fffdf9;color:#0f2e22}.switch a{background:linear-gradient(135deg,#f0dca6,#c9a75d);color:#1c1606;margin-left:4px}
+.info{max-width:1180px;margin:2.5rem auto 0;padding:0 1.25rem;scroll-margin-top:1rem}
+.info h2{font:700 1.8rem Fraunces,Georgia,serif;text-align:center;margin-bottom:1.25rem}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.info article,details{background:#fffdf9;border:1px solid var(--border);border-radius:16px;padding:1.25rem}
+.info h3{font-size:1rem;margin-bottom:.4rem}.info p{color:var(--dim);font-size:.9rem}
+details{max-width:760px;margin:0 auto .7rem}summary{cursor:pointer;font-weight:600}details p{margin-top:.6rem}
+@media(max-width:860px){.nav{display:none}}
+</style>
+<style>
+:root{--bg:#090c10;--card:#10151b;--border:#222b35;--text:#e8eef2;--dim:#a3b1bd;--muted:#81909d;--ink:#090c10;--blue:#7cb4ff;--green:#4ade80;--red:#ff7b7b;--amber:#fbbf24;--violet:#c4a5ff;--orange:#ff9f5a;color-scheme:dark}
+body{background:linear-gradient(#ffffff07 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#ffffff07 1px,transparent 1px) 0 0/40px 40px,var(--bg)}
+.hdr{background:#090c10;border-bottom:1px solid var(--border)}
+.logo-name,.intro h1,.card-title,.hero-amount,.scale-title,.info h2{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:-.02em}
+.logo-name b,.nav a:hover{color:#5eead4}
+.card,.stat,.kpi,.scale-banner,.info article,details,.hero,.hero-neutral,.issue-card{background:var(--card);border-color:var(--border);box-shadow:none;border-radius:10px}
+.hero-profit{background:#0d2018;border-color:#4ade80}.hero-loss{background:#241114;border-color:#ff7b7b}
+input[type=number],.cur-sel{background:#0b1015;color:var(--text);border:1px solid #31404d}
+.ftrack,.flow-track{background:#222b35}circle[stroke="#dfe7e2"]{stroke:#222b35}
+.switch{border-color:var(--border)}.switch a{background:#5eead4;color:#04211c}
+.card:hover,.info article:hover{border-color:#5eead466}
+.mark .ring,.mark .trace{stroke-dasharray:100;animation:draw 1.4s ease both}
+.mark .trace{animation-delay:.5s;animation-fill-mode:both}
+.mark .dot{animation:pulse 2s 1.8s ease-in-out infinite}
+.intro,.results,.info{animation:rise .7s ease both}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes pulse{50%{opacity:.25}}
+@keyframes rise{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 
 <header class="hdr">
-  <div class="hdr-left"></div>
-  <div class="logo">
-    <div class="logo-icon">⚡</div>
-    <div class="logo-name">DropCalc<b>Pro</b></div>
-  </div>
- <div class="hdr-right">
-    <a href="/ai/" class="btn-premium">
-  <span class="btn-sparkle">✨</span>
-  <span>Check DropCalc Ecommerce AI</span>
-</a>
-
-    <select id="cur-sel" class="cur-sel" onchange="setCur(this.value)">
+<a class="brand" href="/"><svg class="mark" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ring" d="M20 2l15.600 9v18L20 38 4.400 29V11z" stroke="#5eead4" stroke-width="1.6" pathLength="100"/><path class="trace" d="M11 26l6-7 5 4 7-10" stroke="#fff" stroke-width="2.4" pathLength="100"/><circle class="dot" cx="29" cy="13" r="2.8" fill="#5eead4"/></svg><span class="logo-name">DropCalc<b>Pro</b></span></a>
+<nav class="nav"><a href="#calculator">Calculator</a><a href="#how">How it works</a><a href="#metrics">Metrics</a><a href="#faq">FAQ</a></nav>
+<div class="hdr-right"><select id="cur-sel" class="cur-sel" onchange="setCur(this.value)">
       <option value="INR">₹ INR</option>
       <option value="USD">$ USD</option>
       <option value="PKR">₨ PKR</option>
@@ -106,14 +133,11 @@ input[type=number]{border-radius:10px;border-color:#d5cbb4;background:#fff}
       <option value="BDT">৳ BDT</option>
       <option value="MYR">RM MYR</option>
       <option value="TRY">₺ TRY</option>
-    </select>
-    
-    <div class="live-pill"><div class="live-dot"></div>Live</div>
-  </div>
+    </select><nav class="switch" aria-label="Switch tool"><span aria-current="page">Calculator</span><a href="/ai/"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM19 16l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>AI</a></nav></div>
 </header>
 
 <div class="intro"><h1>Know your real dropshipping profit</h1><p>Enter your campaign numbers to see what is left after product cost, ads and returns.</p></div>
-<main class="main">
+<main class="main" id="calculator">
   <div class="card">
     <div class="card-title">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
@@ -307,7 +331,10 @@ input[type=number]{border-radius:10px;border-color:#d5cbb4;background:#fff}
 </div>
 </main>
 
-<footer class="footer">⚡ DropCalcPro &nbsp;·&nbsp; Your Dropshipping Command Center<br><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
+<section class="info" id="how"><h2>How it works</h2><div class="blocks"><article><h3>1. Enter your costs</h3><p>Add your selling price, product cost and ad spend.</p></article><article><h3>2. Add your orders</h3><p>Enter total, confirmed and delivered orders.</p></article><article><h3>3. Read your result</h3><p>See your profit or loss and where the money goes.</p></article></div></section>
+<section class="info" id="metrics"><h2>Numbers that decide your profit</h2><div class="blocks"><article><h3>Confirmation rate</h3><p>Confirmed orders as a share of all orders. A low rate can point to weak leads or slow follow-up.</p></article><article><h3>Delivery rate</h3><p>The share of orders that reach the customer. Returned parcels still cost you money.</p></article><article><h3>Cost per order</h3><p>Ad spend divided by orders. Watch it before raising your budget.</p></article><article><h3>ROAS</h3><p>Revenue divided by ad spend. A high ROAS alone does not guarantee profit.</p></article></div></section>
+<section class="info" id="faq"><h2>Common questions</h2><details><summary>What is RTO?</summary><p>Return to origin: a parcel that comes back to you instead of being delivered.</p></details><details><summary>Why do I lose money with good sales?</summary><p>Ad spend, product cost and returns can add up to more than you collect from delivered orders.</p></details><details><summary>Can I use my own currency?</summary><p>Yes. Choose it from the list in the header. This changes the symbol and does not convert amounts.</p></details></section>
+<footer class="footer">DropCalcPro &nbsp;·&nbsp; Your Dropshipping Command Center<br><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
 
 <script>
 const CURR={
